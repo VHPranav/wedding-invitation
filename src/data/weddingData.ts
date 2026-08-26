@@ -27,6 +27,6 @@ export const WEDDING_DATA = {
       "Join us for celebratory blessings and the authentic traditional Kerala Sadya lunch banquet served on fresh plantain leaves.",
   },
   contact: {
-    rsvpWhatsAppNumber: "919845012345", // Replace with bride/groom/coordinator WhatsApp number
+    rsvpWhatsAppNumber: "919645819471",
   },
 };
