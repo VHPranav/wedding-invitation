@@ -279,11 +279,11 @@ export default function ThreeLeafWind() {
       alphaTest: 0.02,
     });
 
-    // Particle Counts
+    // Particle Counts - High density on mobile
     const isMobile = window.innerWidth < 768;
-    const LOTUS_COUNT = isMobile ? 10 : 16;
-    const JASMINE_COUNT = isMobile ? 6 : 10;
-    const PETAL_COUNT = isMobile ? 8 : 12;
+    const LOTUS_COUNT = isMobile ? 24 : 16;
+    const JASMINE_COUNT = isMobile ? 18 : 10;
+    const PETAL_COUNT = isMobile ? 22 : 12;
 
     const lotusMesh = new THREE.InstancedMesh(flowerGeo, lotusMat, LOTUS_COUNT);
     const jasmineMesh = new THREE.InstancedMesh(flowerGeo, jasmineMat, JASMINE_COUNT);

@@ -17,7 +17,7 @@ export const RSVP: React.FC = () => {
   const getWhatsAppUrl = () => {
     const phone = WEDDING_DATA.contact.rsvpWhatsAppNumber || "919845012345";
     const message = `✨ *Wedding RSVP Confirmation* ✨\n👰🤵 *Sruthi & Vishnu Wedding*\n📅 *Date:* September 13, 2026\n🏛️ *Venue:* Sree Vilwadhrinadha Temple, Thiruvilwamala\n\n👤 *Guest Name:* ${formData.guestName}\n👥 *Number of Guests:* ${formData.numberOfGuests}\n${formData.wishes ? `💌 *Wishes & Blessings:* "${formData.wishes}"\n` : ""}\nWe are excited to celebrate with you! 🎉`;
-    
+
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   };
 
@@ -55,10 +55,6 @@ export const RSVP: React.FC = () => {
           transition={{ duration: 1, ease: "easeOut" }}
           className="lg:col-span-6 flex flex-col items-start"
         >
-          <div className="flex items-center gap-2 text-[#7A5408] text-xs sm:text-sm font-semibold tracking-[0.3em] uppercase mb-3">
-            <span>✦</span>
-            <span>COME BLESS OUR CELEBRATION</span>
-          </div>
 
           <p className="font-serif text-lg sm:text-2xl text-[#333333] tracking-widest mb-2">
             ഹൃദയപൂർവ്വം സ്വാഗതം
@@ -146,9 +142,7 @@ export const RSVP: React.FC = () => {
                 <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                   <div className="flex items-center justify-between border-b border-black/15 pb-4">
                     <div>
-                      <span className="text-xs tracking-widest uppercase text-[#7A5408] font-bold">
-                        RSVP
-                      </span>
+
                       <h3
                         className="font-serif italic text-3xl sm:text-4xl text-[#111111] font-normal mt-0.5"
                         style={{ fontFamily: "var(--font-cormorant), serif" }}
@@ -216,7 +210,7 @@ export const RSVP: React.FC = () => {
                     type="submit"
                     className="mt-4 py-4 rounded-full text-xs sm:text-sm tracking-[0.2em] uppercase bg-[#111111] text-white hover:bg-black font-bold flex items-center justify-center gap-3 transition-all cursor-pointer shadow-lg hover:shadow-xl"
                   >
-                    <span>Send RSVP via WhatsApp</span>
+                    <span>Send via WhatsApp</span>
                     <Send className="w-3.5 h-3.5" />
                   </button>
                 </form>
