@@ -23,7 +23,7 @@ export default function HeroSection() {
 
   const handleStartPlay = () => {
     const video = getActiveVideo();
-    if (video && !hasStartedPlaying) {
+    if (video) {
       video.muted = true; // ensure unblocked autoplay
       video
         .play()
@@ -37,7 +37,28 @@ export default function HeroSection() {
     }
   };
 
-  // Intercept initial scroll / touch gestures to trigger video play
+  // Autoplay or prime the first frame on initial mount
+  useEffect(() => {
+    const dVideo = desktopVideoRef.current;
+    const mVideo = mobileVideoRef.current;
+
+    [dVideo, mVideo].forEach((v) => {
+      if (v) {
+        v.muted = true;
+        // Prime the video so the first frame paints immediately without a black screen
+        v.play()
+          .then(() => {
+            setHasStartedPlaying(true);
+          })
+          .catch(() => {
+            // If browser blocks un-interacted autoplay, seek slightly to render the first frame
+            v.currentTime = 0.05;
+          });
+      }
+    });
+  }, []);
+
+  // Intercept scroll / touch gestures to ensure playback
   useEffect(() => {
     if (isVideoEnded) return;
 
@@ -112,45 +133,59 @@ export default function HeroSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-screen w-full flex items-center justify-center overflow-hidden text-center bg-black"
+      className="relative min-h-screen w-full flex items-center justify-center overflow-hidden text-center bg-transparent"
     >
       {/* Background Video Layer */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         {/* Desktop Video */}
         <video
           ref={desktopVideoRef}
+          autoPlay
           muted
           playsInline
           preload="auto"
           onTimeUpdate={handleTimeUpdate}
           onEnded={handleVideoEnded}
-          className="hidden md:block absolute inset-0 w-full h-full object-cover filter brightness-90 contrast-105"
+          onLoadedData={(e) => {
+            const v = e.currentTarget;
+            if (v.paused && !hasStartedPlaying) {
+              v.currentTime = 0.05;
+            }
+          }}
+          className="hidden md:block absolute inset-0 w-full h-full object-cover filter brightness-95 contrast-105"
         >
-          <source src="/media/desktop.mp4" type="video/mp4" />
+          <source src="/media/desktop.mp4#t=0.01" type="video/mp4" />
         </video>
 
         {/* Mobile Video */}
         <video
           ref={mobileVideoRef}
+          autoPlay
           muted
           playsInline
           preload="auto"
           onTimeUpdate={handleTimeUpdate}
           onEnded={handleVideoEnded}
-          className="block md:hidden absolute inset-0 w-full h-full object-cover filter brightness-90 contrast-105"
+          onLoadedData={(e) => {
+            const v = e.currentTarget;
+            if (v.paused && !hasStartedPlaying) {
+              v.currentTime = 0.05;
+            }
+          }}
+          className="block md:hidden absolute inset-0 w-full h-full object-cover filter brightness-95 contrast-105"
         >
-          <source src="/media/mobile.mp4" type="video/mp4" />
+          <source src="/media/mobile.mp4#t=0.01" type="video/mp4" />
         </video>
 
         {/* Subtle Video Overlay */}
         <div
           className={`absolute inset-0 transition-opacity duration-700 ${
-            isVideoEnded ? "bg-black/35" : "bg-black/10"
+            isVideoEnded ? "bg-black/35" : "bg-black/5"
           }`}
         />
       </div>
 
-      {/* State 1: Prompt to Scroll / Start when idle */}
+      {/* State 1: Prompt to Scroll / Start when idle (if video blocked) */}
       <AnimatePresence>
         {!hasStartedPlaying && !isVideoEnded && (
           <motion.div
