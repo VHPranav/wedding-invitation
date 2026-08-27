@@ -2,10 +2,9 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Play, Heart } from "lucide-react";
+import { ChevronDown, Heart } from "lucide-react";
 
 export default function HeroSection() {
-  const [hasStartedPlaying, setHasStartedPlaying] = useState(false);
   const [isVideoEnded, setIsVideoEnded] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -13,96 +12,44 @@ export default function HeroSection() {
   const mobileVideoRef = useRef<HTMLVideoElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Get active video based on screen size
-  const getActiveVideo = () => {
-    if (typeof window !== "undefined" && window.innerWidth >= 768) {
-      return desktopVideoRef.current;
-    }
-    return mobileVideoRef.current;
-  };
-
-  const handleStartPlay = () => {
-    const video = getActiveVideo();
-    if (video) {
-      video.muted = true; // ensure unblocked autoplay
-      video
-        .play()
-        .then(() => {
-          setHasStartedPlaying(true);
-        })
-        .catch((err) => {
-          console.log("Video play triggered:", err);
-          setHasStartedPlaying(true);
-        });
-    }
-  };
-
-  // Autoplay or prime the first frame on initial mount
+  // Automatic unblocked playback as soon as video is loaded
   useEffect(() => {
-    const dVideo = desktopVideoRef.current;
-    const mVideo = mobileVideoRef.current;
+    const playVideos = () => {
+      const dVideo = desktopVideoRef.current;
+      const mVideo = mobileVideoRef.current;
 
-    [dVideo, mVideo].forEach((v) => {
-      if (v) {
-        v.muted = true;
-        // Prime the video so the first frame paints immediately without a black screen
-        v.play()
-          .then(() => {
-            setHasStartedPlaying(true);
-          })
-          .catch(() => {
-            // If browser blocks un-interacted autoplay, seek slightly to render the first frame
-            v.currentTime = 0.05;
-          });
-      }
-    });
-  }, []);
-
-  // Intercept scroll / touch gestures to ensure playback
-  useEffect(() => {
-    if (isVideoEnded) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      if (!isVideoEnded) {
-        if (e.deltaY > 0 && !hasStartedPlaying) {
-          handleStartPlay();
-        }
-        if (!isVideoEnded) {
-          // Keep hero locked until video ends
-          if (window.scrollY < 50) {
-            e.preventDefault();
+      [dVideo, mVideo].forEach((video) => {
+        if (video) {
+          video.muted = true;
+          video.playsInline = true;
+          const playPromise = video.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(() => {
+              // If browser requires user interaction for autoplay, prime the first frame
+              video.currentTime = 0.01;
+            });
           }
         }
-      }
+      });
     };
 
-    let touchStartY = 0;
-    const handleTouchStart = (e: TouchEvent) => {
-      touchStartY = e.touches[0].clientY;
+    playVideos();
+
+    // Fallback: trigger play on first interaction without locking scroll
+    const handleFirstTouch = () => {
+      playVideos();
+      window.removeEventListener("touchstart", handleFirstTouch);
+      window.removeEventListener("click", handleFirstTouch);
     };
 
-    const handleTouchMove = (e: TouchEvent) => {
-      if (!isVideoEnded) {
-        const touchCurrentY = e.touches[0].clientY;
-        if (touchStartY - touchCurrentY > 10 && !hasStartedPlaying) {
-          handleStartPlay();
-        }
-        if (window.scrollY < 50) {
-          e.preventDefault();
-        }
-      }
-    };
-
-    window.addEventListener("wheel", handleWheel, { passive: false });
-    window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("touchstart", handleFirstTouch, { once: true, passive: true });
+    window.addEventListener("click", handleFirstTouch, { once: true });
 
     return () => {
-      window.removeEventListener("wheel", handleWheel);
-      window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchstart", handleFirstTouch);
+      window.removeEventListener("click", handleFirstTouch);
     };
-  }, [hasStartedPlaying, isVideoEnded]);
+  }, []);
 
   // Video timeupdate and ended handlers
   const handleTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
@@ -111,7 +58,7 @@ export default function HeroSection() {
       const pct = (video.currentTime / video.duration) * 100;
       setProgress(pct);
 
-      // In case onEnded doesn't fire on some mobile browsers
+      // Trigger end transition slightly before true end for seamless crossfade
       if (video.currentTime >= video.duration - 0.25 && !isVideoEnded) {
         setIsVideoEnded(true);
       }
@@ -146,15 +93,12 @@ export default function HeroSection() {
           preload="auto"
           onTimeUpdate={handleTimeUpdate}
           onEnded={handleVideoEnded}
-          onLoadedData={(e) => {
-            const v = e.currentTarget;
-            if (v.paused && !hasStartedPlaying) {
-              v.currentTime = 0.05;
-            }
+          onCanPlay={(e) => {
+            e.currentTarget.play().catch(() => {});
           }}
           className="hidden md:block absolute inset-0 w-full h-full object-cover filter brightness-95 contrast-105"
         >
-          <source src="/media/desktop.mp4#t=0.01" type="video/mp4" />
+          <source src="/media/desktop.mp4" type="video/mp4" />
         </video>
 
         {/* Mobile Video */}
@@ -166,15 +110,12 @@ export default function HeroSection() {
           preload="auto"
           onTimeUpdate={handleTimeUpdate}
           onEnded={handleVideoEnded}
-          onLoadedData={(e) => {
-            const v = e.currentTarget;
-            if (v.paused && !hasStartedPlaying) {
-              v.currentTime = 0.05;
-            }
+          onCanPlay={(e) => {
+            e.currentTarget.play().catch(() => {});
           }}
           className="block md:hidden absolute inset-0 w-full h-full object-cover filter brightness-95 contrast-105"
         >
-          <source src="/media/mobile.mp4#t=0.01" type="video/mp4" />
+          <source src="/media/mobile.mp4" type="video/mp4" />
         </video>
 
         {/* Subtle Video Overlay */}
@@ -185,30 +126,8 @@ export default function HeroSection() {
         />
       </div>
 
-      {/* State 1: Prompt to Scroll / Start when idle (if video blocked) */}
-      <AnimatePresence>
-        {!hasStartedPlaying && !isVideoEnded && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.8 }}
-            onClick={handleStartPlay}
-            className="relative z-20 flex flex-col items-center justify-center cursor-pointer select-none px-4"
-          >
-            <div className="p-4 sm:p-5 rounded-full glass-panel-gold border border-[#D4AF37]/50 shadow-[0_0_35px_rgba(212,175,55,0.3)] mb-4 group hover:scale-110 transition-transform">
-              <Play className="w-6 h-6 sm:w-8 sm:h-8 text-[#F3E5AB] fill-[#D4AF37] ml-0.5 animate-pulse" />
-            </div>
-            <span className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#F3E5AB] font-medium drop-shadow-md">
-              Scroll Down or Tap to Begin
-            </span>
-            <ChevronDown className="w-5 h-5 text-[#D4AF37] animate-bounce mt-2" />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* State 2: Video Progress Bar at the top while playing */}
-      {hasStartedPlaying && !isVideoEnded && (
+      {/* Video Progress Bar at the top while playing */}
+      {!isVideoEnded && (
         <div className="absolute top-0 inset-x-0 h-1 bg-white/10 z-30">
           <div
             className="h-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] transition-all duration-150"
@@ -217,7 +136,7 @@ export default function HeroSection() {
         </div>
       )}
 
-      {/* State 3: Video Ended -> Luxury Calligraphic Wedding Reveal Matching Reference */}
+      {/* Video Ended -> Luxury Calligraphic Wedding Reveal Matching Reference */}
       <AnimatePresence>
         {isVideoEnded && (
           <motion.div
