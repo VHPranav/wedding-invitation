@@ -15,7 +15,7 @@ export const RSVP: React.FC = () => {
   });
 
   const getWhatsAppUrl = () => {
-    const phone = WEDDING_DATA.contact.rsvpWhatsAppNumber || "919645819471";
+    const phone = WEDDING_DATA.contact.rsvpWhatsAppNumber || "919947821471";
     const message = `✨ *Wedding RSVP Confirmation* ✨\n👰🤵 *Sruthi & Vishnu Wedding*\n📅 *Date:* September 13, 2026\n🏛️ *Venue:* Sree Vilwadhrinadha Temple, Thiruvilwamala\n\n👤 *Guest Name:* ${formData.guestName}\n👥 *Number of Guests:* ${formData.numberOfGuests}\n${formData.wishes ? `💌 *Wishes & Blessings:* "${formData.wishes}"\n` : ""}\nWe are excited to celebrate with you! 🎉`;
 
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;

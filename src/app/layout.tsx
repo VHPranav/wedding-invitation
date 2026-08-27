@@ -28,14 +28,32 @@ const greatVibes = Great_Vibes({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sruthi-vishnunew.vercel.app"),
   title: "Sruthi & Vishnu | The Wedding Celebration",
   description:
-    "We cordially invite you to celebrate the union of Sruthi & Vishnu. Join us on November 28, 2026 for our wedding ceremony and grand reception.",
-  keywords: ["Sruthi and Vishnu", "Wedding Invitation", "Indian Wedding", "Luxury Wedding", "Save the Date"],
+    "We warmly invite you to join us as we embark on this sacred journey of love and togetherness on September 13, 2026.",
+  keywords: ["Sruthi and Vishnu", "Wedding Invitation", "Kerala Wedding", "Save the Date", "Sruthi & Vishnu Wedding"],
   openGraph: {
-    title: "Sruthi & Vishnu — Wedding Celebration",
-    description: "Join us in celebrating our special day on November 28, 2026",
+    title: "Sruthi & Vishnu — Wedding Invitation 💍",
+    description: "Together with our families, we invite you to celebrate our special day on Sunday, September 13, 2026.",
+    url: "https://sruthi-vishnunew.vercel.app",
+    siteName: "Sruthi & Vishnu Wedding",
+    images: [
+      {
+        url: "/og-image.jpeg",
+        width: 1200,
+        height: 630,
+        alt: "Sruthi & Vishnu Wedding Invitation",
+      },
+    ],
+    locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sruthi & Vishnu — Wedding Invitation 💍",
+    description: "Join us in celebrating our wedding day on Sunday, September 13, 2026.",
+    images: ["/og-image.jpeg"],
   },
 };
 
@@ -49,7 +67,7 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${playfair.variable} ${jakarta.variable} ${greatVibes.variable} scroll-smooth antialiased`}
     >
-      <body className="min-h-full font-sans bg-[#08090C] text-[#F3F4F6] selection:bg-[#D4AF37] selection:text-[#08090C]">
+      <body className="min-h-full font-sans bg-[#f7f9fa] text-[#111111] selection:bg-[#D4AF37] selection:text-[#08090C]">
         {children}
       </body>
     </html>
